@@ -6,7 +6,6 @@
 (function(window, document) {
   'use strict';
 
-
 // ===== frontend/i18n.js =====
 /**
  * GeoAlertNER - Multilingual (i18n) Engine for North Eastern Region (NER)
@@ -758,6 +757,8 @@ class I18nManager {
   }
 }
 
+const i18n = new I18nManager();
+
 // ===== frontend/api.js =====
 /**
  * GeoAlertNER - Backend API Service Layer
@@ -902,28 +903,12 @@ class GeoAlertAPI {
       });
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        let errorMsg = `HTTP Error ${res.status}: ${res.statusText}`;
-        if (errData && errData.detail) {
-          if (typeof errData.detail === 'string') {
-            errorMsg = errData.detail;
-          } else if (Array.isArray(errData.detail) && errData.detail.length > 0) {
-            errorMsg = errData.detail.map(d => {
-              const msg = d.msg || d.message || JSON.stringify(d);
-              return msg.replace(/^Value error,\s*/i, '');
-            }).join('; ');
-          } else {
-            errorMsg = JSON.stringify(errData.detail);
-          }
-        }
-        throw new Error(errorMsg);
+        throw new Error(errData.detail || `HTTP Error ${res.status}: ${res.statusText}`);
       }
       this.notifyStatus(true);
       return await res.json();
     } catch (err) {
       console.warn(`[GeoAlertAPI] Call to ${endpoint} failed:`, err.message);
-      if (err.name === 'TypeError' || err.message === 'Failed to fetch' || (err.message && err.message.toLowerCase().includes('fetch'))) {
-        throw new Error('Cannot connect to backend server. Make sure FastAPI is running on port 8000 (python -m uvicorn backend.app.main:app --port 8000).');
-      }
       throw err;
     }
   }
@@ -997,30 +982,10 @@ class GeoAlertAPI {
   }
 
   async assessRisk(payload) {
-    try {
-      return await this.request('/risk/assess', {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
-    } catch (e) {
-      const rain = payload.rainfall_24h_mm || 50;
-      const slope = payload.slope_angle || 30;
-      const moist = payload.soil_moisture_m3m3 || 0.4;
-      const score = Math.min(100, Math.round((rain * 0.35) + (slope * 1.1) + (moist * 55)));
-      let level = 'LOW';
-      if (score >= 70) level = 'CRITICAL';
-      else if (score >= 45) level = 'HIGH';
-      else if (score >= 25) level = 'MODERATE';
-
-      return {
-        risk_score: score,
-        risk_level: level,
-        landslide_probability: Math.min(0.99, score / 100),
-        flash_flood_probability: Math.min(0.95, (rain / 200) * 0.8),
-        action_recommendation: score >= 70 ? 'Immediate evacuation advised' : 'Monitor local slopes',
-        source: 'CLIENT_FALLBACK'
-      };
-    }
+    return await this.request('/risk/assess', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
   }
 
   async predictMLRisk(params = {}) {
@@ -1587,6 +1552,8 @@ class GeoAlertAPI {
   }
 }
 
+const api = new GeoAlertAPI();
+
 // ===== frontend/offlineSync.js =====
 /**
  * Offline Sync Service for GeoAlertNER Citizen Reports
@@ -1713,6 +1680,8 @@ class OfflineSyncManager {
     this.saveQueue();
   }
 }
+
+const offlineSync = new OfflineSyncManager();
 
 // ===== frontend/simulator.js =====
 /**
@@ -1859,6 +1828,8 @@ class SimulatorController {
   }
 }
 
+const simulator = new SimulatorController();
+
 // ===== frontend/map.js =====
 /**
  * Leaflet GIS Interactive Mapping Engine for GeoAlertNER
@@ -1897,13 +1868,23 @@ class GeoAlertMap {
     this.onShelterSelect = null;
     this.onOriginSelect = null;
     this.selectingOrigin = false;
+    this.selectingRiskLocation = false;
+    this.onRiskLocationSelect = null;
   }
 
   init(containerId = 'map-container') {
     if (this.map) return;
 
     if (typeof L === 'undefined') {
-      console.warn('[Map] Leaflet (L) not yet loaded, retrying in 300ms...');
+      const container = document.getElementById(containerId);
+      if (window.__leafletLoadFailed) {
+        if (container) {
+          container.innerHTML = '<div class="map-load-error" role="status"><strong>Map library could not load.</strong><br>Please check your internet connection or network restrictions and reopen the map.</div>';
+        }
+        console.error('[Map] Leaflet failed to load from all configured CDNs.');
+        return;
+      }
+      console.info('[Map] Waiting for Leaflet library...');
       setTimeout(() => this.init(containerId), 300);
       return;
     }
@@ -1926,7 +1907,7 @@ class GeoAlertMap {
       L.control.zoom({ position: 'topright' }).addTo(this.map);
 
     // Use the public OpenStreetMap raster tile service as the sole base layer.
-    // Avoid third-party styles that may return API-key-required placeholder tiles.
+    // This avoids third-party styles that may return API-key-required placeholder tiles.
     const osmStandard = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       subdomains: 'abc',
@@ -1943,7 +1924,11 @@ class GeoAlertMap {
 
     // Map click handler for origin selection
     this.map.on('click', (e) => {
-      if (this.selectingOrigin && this.onOriginSelect) {
+      if (this.selectingRiskLocation && this.onRiskLocationSelect) {
+        this.setUserLocation(e.latlng.lat, e.latlng.lng);
+        this.onRiskLocationSelect(e.latlng.lat, e.latlng.lng);
+        this.selectingRiskLocation = false;
+      } else if (this.selectingOrigin && this.onOriginSelect) {
         this.setUserLocation(e.latlng.lat, e.latlng.lng);
         this.onOriginSelect(e.latlng.lat, e.latlng.lng);
         this.selectingOrigin = false;
@@ -2330,6 +2315,8 @@ class GeoAlertMap {
   }
 }
 
+const geoMap = new GeoAlertMap();
+
 // ===== frontend/app.js =====
 function escapeHtml(str) {
   if (str === null || str === undefined) return '';
@@ -2440,26 +2427,41 @@ class GeoAlertApp {
 
   setupThemeSelector() {
     const themeSelect = document.getElementById('theme-selector');
-    const savedTheme = localStorage.getItem('geoalert_theme') || 'sapphire';
+    if (!themeSelect) return;
 
-    // Apply saved or default theme
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    if (themeSelect) {
-      themeSelect.value = savedTheme;
-      themeSelect.addEventListener('change', (e) => {
-        const theme = e.target.value;
-        document.documentElement.setAttribute('data-theme', theme);
-        localStorage.setItem('geoalert_theme', theme);
-        const names = {
-          sapphire: '🌌 Midnight Sapphire',
-          emerald: '🌲 Himalayan Pine',
-          amethyst: '🔮 Cosmic Amethyst',
-          slate: '⚡ Stealth Slate',
-          onyx: '🌑 Deep Onyx'
-        };
-        this.showToast(`🎨 Theme changed to ${names[theme] || theme}`, 'info');
-      });
+    const allowedThemes = ['simple', 'nexus', 'civic', 'atlas'];
+    const legacyThemeMap = {
+      sapphire: 'simple',
+      emerald: 'civic',
+      amethyst: 'nexus',
+      slate: 'atlas',
+      onyx: 'nexus'
+    };
+
+    let savedTheme = 'simple';
+    try {
+      const storedTheme = localStorage.getItem('geoalert_theme');
+      const migratedTheme = legacyThemeMap[storedTheme] || storedTheme;
+      if (allowedThemes.includes(migratedTheme)) savedTheme = migratedTheme;
+    } catch (error) {
+      console.warn('[Theme] Local storage is unavailable; using Simple UI.', error);
     }
+
+    const applyTheme = (theme) => {
+      if (!allowedThemes.includes(theme)) theme = 'simple';
+      document.documentElement.setAttribute('data-theme', theme);
+      themeSelect.value = theme;
+      try {
+        localStorage.setItem('geoalert_theme', theme);
+      } catch (error) {
+        console.warn('[Theme] Could not save the selected theme.', error);
+      }
+    };
+
+    applyTheme(savedTheme);
+    themeSelect.addEventListener('change', (event) => {
+      applyTheme(event.target.value);
+    });
   }
 
   switchView(viewName) {
@@ -2495,8 +2497,6 @@ class GeoAlertApp {
 
     if (viewName === 'reports') {
       this.loadCitizenReportsFeed();
-    } else if (viewName === 'simulator') {
-      simulator.loadSensorsTable();
     } else if (viewName === 'helplines') {
       this.loadHelplines();
     }
@@ -2516,6 +2516,7 @@ class GeoAlertApp {
         geoMap.selectingOrigin = true;
         this.showToast('📍 Click anywhere on the map to set your current location.', 'info');
         this.switchView('map');
+        setTimeout(() => document.getElementById('map-container')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
         geoMap.onOriginSelect = (lat, lon) => {
           document.getElementById('evac-origin-lat').value = lat.toFixed(4);
           document.getElementById('evac-origin-lon').value = lon.toFixed(4);
@@ -2530,24 +2531,6 @@ class GeoAlertApp {
     if (gpsBtn) {
       gpsBtn.addEventListener('click', () => this.detectUserGPS());
     }
-
-    // Citizen area risk checker
-    const areaRiskForm = document.getElementById('area-risk-form');
-    if (areaRiskForm) areaRiskForm.addEventListener('submit', (e) => this.handleAreaRiskCheck(e));
-    const areaGpsBtn = document.getElementById('btn-area-risk-gps');
-    if (areaGpsBtn) areaGpsBtn.addEventListener('click', () => this.detectAreaRiskGPS());
-    const areaMapBtn = document.getElementById('btn-area-risk-map');
-    if (areaMapBtn) areaMapBtn.addEventListener('click', () => {
-      geoMap.selectingRiskLocation = true;
-      geoMap.onRiskLocationSelect = (lat, lon) => {
-        document.getElementById('area-risk-lat').value = lat.toFixed(6);
-        document.getElementById('area-risk-lon').value = lon.toFixed(6);
-        this.showToast('Location selected. Press “Check area risk” to assess it.', 'success');
-      };
-      this.switchView('map');
-      setTimeout(() => document.getElementById('map-container')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
-      this.showToast('Click a point on the map to select the location.', 'info');
-    });
 
     // Citizen report form submission
     const reportForm = document.getElementById('citizen-report-form');
@@ -2569,23 +2552,25 @@ class GeoAlertApp {
       });
     }
 
-    // Simulator scenario buttons
-    document.querySelectorAll('.btn-scenario').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const scenario = btn.getAttribute('data-scenario');
-        simulator.setScenario(scenario);
-      });
+    // Citizen area risk checker
+    const areaRiskForm = document.getElementById('area-risk-form');
+    if (areaRiskForm) areaRiskForm.addEventListener('submit', (e) => this.handleAreaRiskCheck(e));
+
+    const areaGpsBtn = document.getElementById('btn-area-risk-gps');
+    if (areaGpsBtn) areaGpsBtn.addEventListener('click', () => this.detectAreaRiskGPS());
+
+    const areaMapBtn = document.getElementById('btn-area-risk-map');
+    if (areaMapBtn) areaMapBtn.addEventListener('click', () => {
+      geoMap.selectingRiskLocation = true;
+      geoMap.onRiskLocationSelect = (lat, lon) => {
+        document.getElementById('area-risk-lat').value = lat.toFixed(6);
+        document.getElementById('area-risk-lon').value = lon.toFixed(6);
+        this.showToast('Location selected. Press “Check area risk” to assess it.', 'success');
+      };
+      this.switchView('map');
+      setTimeout(() => document.getElementById('map-container')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+      this.showToast('Click a point on the map to select the location.', 'info');
     });
-
-    const triggerTickBtn = document.getElementById('btn-sim-tick');
-    if (triggerTickBtn) {
-      triggerTickBtn.addEventListener('click', () => simulator.triggerTick());
-    }
-
-    const autoSimBtn = document.getElementById('btn-sim-auto-toggle');
-    if (autoSimBtn) {
-      autoSimBtn.addEventListener('click', () => simulator.toggleAutoSimulation());
-    }
 
     // Helpline state filter
     const helplineStateSelect = document.getElementById('helpline-state-select');
@@ -3395,6 +3380,7 @@ class GeoAlertApp {
     }
   }
 
+  // --- CITIZEN AREA RISK CHECKER ---
   detectAreaRiskGPS() {
     if (!navigator.geolocation) {
       this.showToast('Location services are not available in this browser.', 'warning');
@@ -3796,17 +3782,11 @@ class GeoAlertApp {
 
 // Global initialization
 
-
+  
 // ===== BOOTSTRAP =====
 function _geoalert_init() {
   try {
-    const i18n = new I18nManager();
-    const api = new GeoAlertAPI();
-    const offlineSync = new OfflineSyncManager();
-    const simulator = new SimulatorController();
-    const geoMap = new GeoAlertMap();
     window.app = new GeoAlertApp();
-
     // Expose to window for debugging
     if (typeof i18n !== "undefined")        window.i18n        = i18n;
     if (typeof api !== "undefined")         window.api         = api;

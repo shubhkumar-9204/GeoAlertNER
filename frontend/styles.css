@@ -1632,3 +1632,167 @@ h6 {
 }
 .map-load-error strong { color: #fca5a5; font-size: 16px; }
 
+
+
+/* ==========================================================================
+   Dashboard appearance themes — selected directly from the live header
+   ========================================================================== */
+.theme-dropdown-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+.theme-icon { font-size: 15px; line-height: 1; }
+.theme-select {
+  max-width: 190px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: 600 12px/1.4 'Inter', sans-serif;
+  cursor: pointer;
+}
+.theme-select option { background: #ffffff; color: #172033; }
+.theme-select:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.header-actions { flex-wrap: wrap; }
+
+/* Simple UI — clean, bright, low-noise default */
+:root[data-theme="simple"] {
+  color-scheme: light;
+  --bg-main: #f3f6fb;
+  --bg-sidebar: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fafc;
+  --border-color: #dce4ef;
+  --border-subtle: #e8edf4;
+  --accent-blue: #2563eb;
+  --accent-cyan: #0284c7;
+  --text-primary: #172033;
+  --text-secondary: #526078;
+  --text-muted: #718096;
+  --shadow-card: 0 5px 18px rgba(23, 32, 51, 0.07);
+}
+:root[data-theme="simple"] body { background: var(--bg-main); color: var(--text-primary); }
+:root[data-theme="simple"] .app-sidebar,
+:root[data-theme="simple"] .top-header,
+:root[data-theme="simple"] .panel-card,
+:root[data-theme="simple"] .stat-card,
+:root[data-theme="simple"] .theme-dropdown-wrapper,
+:root[data-theme="simple"] .user-badge { background: #ffffff; color: #172033; }
+:root[data-theme="simple"] .brand-title,
+:root[data-theme="simple"] .top-header h2,
+:root[data-theme="simple"] .panel-title,
+:root[data-theme="simple"] .stat-value,
+:root[data-theme="simple"] .welcome-banner-title { color: #172033; }
+:root[data-theme="simple"] .nav-btn { color: #526078; }
+:root[data-theme="simple"] .nav-btn:hover,
+:root[data-theme="simple"] .nav-btn.active { color: #174ea6; background: #eaf2ff; border-color: #c9dcff; }
+:root[data-theme="simple"] .welcome-demo-banner { background: #ffffff; border-color: #dce4ef; box-shadow: var(--shadow-card); }
+:root[data-theme="simple"] .welcome-banner-desc,
+:root[data-theme="simple"] .stat-label,
+:root[data-theme="simple"] .stat-status,
+:root[data-theme="simple"] .top-header p { color: #526078; }
+:root[data-theme="simple"] .form-input,
+:root[data-theme="simple"] .form-select,
+:root[data-theme="simple"] .form-textarea { background: #f8fafc; color: #172033; border-color: #cbd5e1; }
+:root[data-theme="simple"] .lang-dropdown-wrapper { background: #ffffff; border-color: #cbd5e1; }
+:root[data-theme="simple"] .lang-select-box { color: #172033; }
+:root[data-theme="simple"] .text-white,
+:root[data-theme="simple"] .text-slate-200,
+:root[data-theme="simple"] .text-slate-300 { color: #263449 !important; }
+:root[data-theme="simple"] .text-slate-400,
+:root[data-theme="simple"] .text-slate-500 { color: #5b687d !important; }
+:root[data-theme="simple"] .bg-slate-900,
+:root[data-theme="simple"] .bg-slate-950 { background-color: #eef2f7 !important; }
+:root[data-theme="simple"] .border-slate-800 { border-color: #dce4ef !important; }
+
+/* Nexus Command — deep navy operations-room look */
+:root[data-theme="nexus"] {
+  color-scheme: dark;
+  --bg-main: #07111f;
+  --bg-sidebar: #0b1728;
+  --bg-card: rgba(15, 31, 52, 0.96);
+  --bg-card-hover: #172b45;
+  --border-color: rgba(72, 113, 157, 0.48);
+  --border-subtle: rgba(116, 160, 204, 0.14);
+  --accent-blue: #2563eb;
+  --accent-cyan: #38bdf8;
+  --text-primary: #e8f2ff;
+  --text-secondary: #9eb4cc;
+  --text-muted: #7189a4;
+  --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+:root[data-theme="nexus"] .app-sidebar,
+:root[data-theme="nexus"] .panel-card,
+:root[data-theme="nexus"] .stat-card,
+:root[data-theme="nexus"] .theme-dropdown-wrapper { background: var(--bg-card); }
+:root[data-theme="nexus"] .nav-btn.active { background: linear-gradient(90deg, rgba(37,99,235,.28), rgba(56,189,248,.1)); }
+
+/* Civic Intelligence — muted forest green, calm civic-service aesthetic */
+:root[data-theme="civic"] {
+  color-scheme: light;
+  --bg-main: #eef4ef;
+  --bg-sidebar: #f9fcf8;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f2f8f2;
+  --border-color: #d4e2d5;
+  --border-subtle: #e5eee5;
+  --accent-blue: #26734d;
+  --accent-cyan: #2f855a;
+  --text-primary: #183528;
+  --text-secondary: #536c5c;
+  --text-muted: #718779;
+  --shadow-card: 0 5px 18px rgba(24, 53, 40, 0.07);
+}
+:root[data-theme="civic"] .app-sidebar,
+:root[data-theme="civic"] .panel-card,
+:root[data-theme="civic"] .stat-card,
+:root[data-theme="civic"] .theme-dropdown-wrapper { background: #ffffff; color: #183528; }
+:root[data-theme="civic"] .brand-title,
+:root[data-theme="civic"] .top-header h2,
+:root[data-theme="civic"] .panel-title,
+:root[data-theme="civic"] .stat-value { color: #183528; }
+:root[data-theme="civic"] .nav-btn { color: #536c5c; }
+:root[data-theme="civic"] .nav-btn.active { color: #1d6843; background: #e5f2e7; border-color: #c6dfca; }
+:root[data-theme="civic"] .form-input,
+:root[data-theme="civic"] .form-select,
+:root[data-theme="civic"] .form-textarea { background: #f7fbf7; color: #183528; }
+
+/* Atlas GeoINT — cool graphite map-workstation palette */
+:root[data-theme="atlas"] {
+  color-scheme: dark;
+  --bg-main: #111820;
+  --bg-sidebar: #18232d;
+  --bg-card: #202d38;
+  --bg-card-hover: #293946;
+  --border-color: #3b4e5d;
+  --border-subtle: rgba(183, 205, 220, 0.12);
+  --accent-blue: #d97706;
+  --accent-cyan: #f0b45b;
+  --text-primary: #edf3f6;
+  --text-secondary: #b2c1ca;
+  --text-muted: #8498a4;
+  --shadow-card: 0 8px 26px rgba(0, 0, 0, 0.25);
+}
+:root[data-theme="atlas"] .app-sidebar,
+:root[data-theme="atlas"] .panel-card,
+:root[data-theme="atlas"] .stat-card,
+:root[data-theme="atlas"] .theme-dropdown-wrapper { background: var(--bg-card); }
+:root[data-theme="atlas"] .nav-btn.active { background: rgba(217, 119, 6, 0.16); border-color: rgba(240, 180, 91, 0.45); color: #ffd28a; }
+:root[data-theme="atlas"] .stat-card::before { background: linear-gradient(90deg, transparent, #d97706, transparent); }
+
+@media (max-width: 760px) {
+  .top-header { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .header-actions { width: 100%; gap: 8px; }
+  .theme-select { max-width: 160px; }
+}
