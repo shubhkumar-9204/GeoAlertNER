@@ -1,6 +1,6 @@
 /**
- * GeoAlertNER — interface layout controller
- * Turns the four appearance choices into distinct dashboard compositions.
+ * GeoAlertNER — four original dashboard concepts
+ * NEXUS COMMAND · CIVIC INTELLIGENCE · ATLAS GEOINT · FRONTIER
  */
 (function () {
   'use strict';
@@ -11,28 +11,32 @@
     const dashboard = document.getElementById('view-dashboard');
     const mapContainer = document.getElementById('map-container');
     const mapView = document.getElementById('view-map');
-    if (!selector || !dashboard || !mapContainer || !mapView) return;
+    const overview = dashboard && dashboard.querySelector('.dashboard-main-grid');
+    if (!selector || !dashboard || !mapContainer || !mapView || !overview) return;
 
     const originalParent = mapContainer.parentElement;
     const originalNextSibling = mapContainer.nextSibling;
-
     let mapPanel = document.getElementById('dashboard-map-panel');
+
     if (!mapPanel) {
       mapPanel = document.createElement('section');
       mapPanel.id = 'dashboard-map-panel';
       mapPanel.className = 'panel-card dashboard-map-panel';
       mapPanel.innerHTML =
-        '<div class="panel-header"><div class="panel-title"><span>🗺️</span><span>Regional GIS Situation Map</span></div>' +
-        '<span class="badge badge-outline text-xs">LIVE GIS · TERRAIN LAYERS</span></div>' +
+        '<div class="panel-header"><div><div class="panel-eyebrow">REGIONAL INTELLIGENCE</div>' +
+        '<div class="panel-title"><span>🗺️</span><span>Live GIS Situation Map</span></div></div>' +
+        '<div class="map-panel-actions"><span class="map-live-indicator"><i></i> LIVE LAYERS</span>' +
+        '<button class="btn btn-xs btn-outline-primary" type="button" id="btn-dashboard-map-refresh">↻ Refresh</button></div></div>' +
+        '<div class="map-panel-caption">Hazard zones · terrain layers · shelters · field reports</div>' +
         '<div id="dashboard-map-slot"></div>';
-      const alertsGrid = dashboard.querySelector('.dashboard-main-grid');
-      dashboard.insertBefore(mapPanel, alertsGrid || null);
+      dashboard.insertBefore(mapPanel, overview);
     }
 
-    const dashboardSlot = document.getElementById('dashboard-map-slot');
-    let activeTheme = 'simple';
+    const slot = document.getElementById('dashboard-map-slot');
+    const allowed = ['nexus', 'civic', 'atlas', 'frontier'];
+    let activeTheme = 'nexus';
 
-    function restoreMapToRiskMap() {
+    function restoreMap() {
       if (mapContainer.parentElement !== originalParent) {
         if (originalNextSibling && originalNextSibling.parentElement === originalParent) {
           originalParent.insertBefore(mapContainer, originalNextSibling);
@@ -42,58 +46,54 @@
       }
     }
 
-    function mountMapOnDashboard() {
-      if (dashboardSlot && mapContainer.parentElement !== dashboardSlot) {
-        dashboardSlot.appendChild(mapContainer);
-      }
+    function mountMap() {
+      if (slot && mapContainer.parentElement !== slot) slot.appendChild(mapContainer);
       if (window.geoMap && !window.geoMap.map && typeof window.geoMap.init === 'function') {
         window.geoMap.init('map-container');
       }
-      [120, 420].forEach(function (delay) {
+      [100, 350, 800].forEach(function (delay) {
         window.setTimeout(function () {
           if (window.geoMap && window.geoMap.map) window.geoMap.map.invalidateSize(true);
         }, delay);
       });
     }
 
-    function applyInterface(theme) {
-      const valid = ['simple', 'nexus', 'civic', 'atlas'];
-      activeTheme = valid.includes(theme) ? theme : 'simple';
+    function applyInterface(value) {
+      activeTheme = allowed.includes(value) ? value : 'nexus';
       root.setAttribute('data-theme', activeTheme);
       dashboard.setAttribute('data-interface', activeTheme);
-
-      if (activeTheme !== 'civic' && dashboard.classList.contains('active')) {
-        mapPanel.style.display = 'block';
-        mountMapOnDashboard();
-      } else {
-        mapPanel.style.display = 'none';
-        restoreMapToRiskMap();
-      }
+      selector.value = activeTheme;
+      mapPanel.style.display = 'block';
+      if (dashboard.classList.contains('active')) mountMap();
     }
 
     selector.addEventListener('change', function () {
       applyInterface(selector.value);
     });
 
-    // Move the map before the app's normal navigation handler runs.
     document.addEventListener('click', function (event) {
-      const navButton = event.target.closest && event.target.closest('.nav-btn[data-view]');
-      if (!navButton) return;
-      const targetView = navButton.getAttribute('data-view');
-      if (targetView === 'map') {
-        restoreMapToRiskMap();
-        mapPanel.style.display = 'none';
+      const nav = event.target.closest && event.target.closest('.nav-btn[data-view]');
+      if (!nav) return;
+      const target = nav.getAttribute('data-view');
+      if (target === 'map') {
+        restoreMap();
         window.setTimeout(function () {
           if (window.geoMap && window.geoMap.map) window.geoMap.map.invalidateSize(true);
         }, 180);
-      } else if (targetView === 'dashboard' && activeTheme !== 'civic') {
-        mapPanel.style.display = 'block';
-        mountMapOnDashboard();
+      } else if (target === 'dashboard') {
+        mountMap();
       }
     }, true);
 
-    applyInterface(selector.value || 'simple');
-    console.info('[GeoAlertNER] Distinct dashboard interfaces ready:', activeTheme);
+    const refresh = document.getElementById('btn-dashboard-map-refresh');
+    if (refresh) refresh.addEventListener('click', function () {
+      if (window.geoMap && typeof window.geoMap.refreshAllLayers === 'function') {
+        window.geoMap.refreshAllLayers();
+      }
+    });
+
+    applyInterface(selector.value || 'nexus');
+    console.info('[GeoAlertNER] Original four interface concepts loaded:', activeTheme);
   }
 
   if (document.readyState === 'loading') {
