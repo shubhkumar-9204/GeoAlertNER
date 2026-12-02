@@ -1913,3 +1913,40 @@ h6 {
   :root[data-theme="atlas"] #view-dashboard > * { width:100%; }
   :root[data-theme="atlas"] .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+
+/* The clean and command-centre dashboards are also map-led, each with its own treatment. */
+:root[data-theme="simple"] #view-dashboard.active,
+:root[data-theme="nexus"] #view-dashboard.active {
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(280px,.9fr);
+  grid-template-areas:"banner banner" "stats stats" "map alerts";
+  gap:16px;
+  align-items:start;
+}
+:root[data-theme="simple"] #view-dashboard > #welcome-demo-banner,
+:root[data-theme="nexus"] #view-dashboard > #welcome-demo-banner { grid-area:banner; margin:0; }
+:root[data-theme="simple"] #view-dashboard > .stats-grid,
+:root[data-theme="nexus"] #view-dashboard > .stats-grid { grid-area:stats; }
+:root[data-theme="simple"] #view-dashboard > .dashboard-main-grid,
+:root[data-theme="nexus"] #view-dashboard > .dashboard-main-grid { grid-area:alerts; display:block; min-width:0; }
+:root[data-theme="simple"] .dashboard-map-panel { display:block; grid-area:map; }
+:root[data-theme="simple"] #dashboard-map-slot #map-container { height:480px; min-height:390px; }
+:root[data-theme="nexus"] .dashboard-map-panel { display:block; grid-area:map; }
+:root[data-theme="nexus"] #dashboard-map-slot #map-container { height:56vh; min-height:430px; }
+:root[data-theme="simple"] .dashboard-map-panel .panel-header { background:#f8fbff; border-bottom:1px solid #e2eaf4; }
+:root[data-theme="nexus"] .dashboard-map-panel .panel-header { background:linear-gradient(90deg,#10253b,#0c1728); border-bottom:1px solid rgba(34,211,238,.2); }
+@media (max-width:1100px) {
+  :root[data-theme="simple"] #view-dashboard.active,
+  :root[data-theme="nexus"] #view-dashboard.active { grid-template-columns:1fr; grid-template-areas:"banner" "stats" "map" "alerts"; }
+}
+@media (max-width:620px) {
+  :root[data-theme="simple"] #view-dashboard.active,
+  :root[data-theme="nexus"] #view-dashboard.active { display:flex; flex-direction:column; }
+  :root[data-theme="simple"] #view-dashboard > *,
+  :root[data-theme="nexus"] #view-dashboard > * { width:100%; }
+  :root[data-theme="simple"] .stats-grid,
+  :root[data-theme="nexus"] .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  :root[data-theme="simple"] #dashboard-map-slot #map-container,
+  :root[data-theme="nexus"] #dashboard-map-slot #map-container { height:48vh; min-height:320px; }
+}
