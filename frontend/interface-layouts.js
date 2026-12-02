@@ -62,7 +62,7 @@
       root.setAttribute('data-theme', activeTheme);
       dashboard.setAttribute('data-interface', activeTheme);
 
-      if (activeTheme === 'atlas' && dashboard.classList.contains('active')) {
+      if (activeTheme !== 'civic' && dashboard.classList.contains('active')) {
         mapPanel.style.display = 'block';
         mountMapOnDashboard();
       } else {
@@ -86,7 +86,7 @@
         window.setTimeout(function () {
           if (window.geoMap && window.geoMap.map) window.geoMap.map.invalidateSize(true);
         }, 180);
-      } else if (targetView === 'dashboard' && activeTheme === 'atlas') {
+      } else if (targetView === 'dashboard' && activeTheme !== 'civic') {
         mapPanel.style.display = 'block';
         mountMapOnDashboard();
       }
