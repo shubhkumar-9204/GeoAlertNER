@@ -2429,22 +2429,23 @@ class GeoAlertApp {
     const themeSelect = document.getElementById('theme-selector');
     if (!themeSelect) return;
 
-    const allowedThemes = ['simple', 'nexus', 'civic', 'atlas'];
+    const allowedThemes = ['nexus', 'civic', 'atlas', 'frontier'];
     const legacyThemeMap = {
-      sapphire: 'simple',
+      simple: 'nexus',
+      sapphire: 'nexus',
       emerald: 'civic',
       amethyst: 'nexus',
       slate: 'atlas',
       onyx: 'nexus'
     };
 
-    let savedTheme = 'simple';
+    let savedTheme = 'nexus';
     try {
       const storedTheme = localStorage.getItem('geoalert_theme');
       const migratedTheme = legacyThemeMap[storedTheme] || storedTheme;
       if (allowedThemes.includes(migratedTheme)) savedTheme = migratedTheme;
     } catch (error) {
-      console.warn('[Theme] Local storage is unavailable; using Simple UI.', error);
+      console.warn('[Theme] Local storage is unavailable; using Nexus Command.', error);
     }
 
     const applyTheme = (theme) => {
