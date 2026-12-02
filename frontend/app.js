@@ -36,6 +36,7 @@ class GeoAlertApp {
     // 1. Setup Navigation & Button Event Listeners immediately
     try {
       this.setupNavigation();
+      this.setupThemeSelector();
       this.setupEventListeners();
       this.setupAuthUI();
     } catch (e) {
@@ -106,6 +107,45 @@ class GeoAlertApp {
         const targetView = btn.getAttribute('data-view');
         this.switchView(targetView);
       });
+    });
+  }
+
+  setupThemeSelector() {
+    const themeSelect = document.getElementById('theme-selector');
+    if (!themeSelect) return;
+
+    const allowedThemes = ['simple', 'nexus', 'civic', 'atlas'];
+    const legacyThemeMap = {
+      sapphire: 'simple',
+      emerald: 'civic',
+      amethyst: 'nexus',
+      slate: 'atlas',
+      onyx: 'nexus'
+    };
+
+    let savedTheme = 'simple';
+    try {
+      const storedTheme = localStorage.getItem('geoalert_theme');
+      const migratedTheme = legacyThemeMap[storedTheme] || storedTheme;
+      if (allowedThemes.includes(migratedTheme)) savedTheme = migratedTheme;
+    } catch (error) {
+      console.warn('[Theme] Local storage is unavailable; using Simple UI.', error);
+    }
+
+    const applyTheme = (theme) => {
+      if (!allowedThemes.includes(theme)) theme = 'simple';
+      document.documentElement.setAttribute('data-theme', theme);
+      themeSelect.value = theme;
+      try {
+        localStorage.setItem('geoalert_theme', theme);
+      } catch (error) {
+        console.warn('[Theme] Could not save the selected theme.', error);
+      }
+    };
+
+    applyTheme(savedTheme);
+    themeSelect.addEventListener('change', (event) => {
+      applyTheme(event.target.value);
     });
   }
 
